@@ -108,7 +108,7 @@ Every check tells findings apart from a tool that didn't complete: findings fail
 version: 2.1
 
 orbs:
-  go-security: juburr/go-security-orb@0.3.1
+  go-security: juburr/go-security-orb@0.3.2
 
 jobs:
   security:
@@ -144,13 +144,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - uses: juburr/go-security-orb/actions/install@v0.3.1
+      - uses: juburr/go-security-orb/actions/install@v0.3.2
         with:
           tools: go govulncheck gosec go-licenses
-      - uses: juburr/go-security-orb/actions/mod_verify@v0.3.1
-      - uses: juburr/go-security-orb/actions/gosec@v0.3.1
-      - uses: juburr/go-security-orb/actions/vulncheck@v0.3.1
-      - uses: juburr/go-security-orb/actions/licenses@v0.3.1
+      - uses: juburr/go-security-orb/actions/mod_verify@v0.3.2
+      - uses: juburr/go-security-orb/actions/gosec@v0.3.2
+      - uses: juburr/go-security-orb/actions/vulncheck@v0.3.2
+      - uses: juburr/go-security-orb/actions/licenses@v0.3.2
 ```
 
 Each check writes its reports to `/tmp/go-security-reports` and stores them as artifacts, even when it fails. See [GitHub Actions](#-github-actions) for how the actions map to the orb's commands.
@@ -187,7 +187,7 @@ A source scan checks the standard library of the Go in CI. `vulncheck_bin` reads
           binaries: dist/*
 ```
 
-To keep source scans honest too, set `go_version` to the release you build with, such as `go_version: go1.27.3`.
+To keep source scans honest too, set `go_version` to the release you build with, such as `go_version: go1.27.4`.
 
 ### Scan Without Network Access to vuln.go.dev
 
@@ -353,7 +353,7 @@ Installs the tools named in `tools`, each verified against the orb's checksum ta
 | Parameter | Default | Description |
 | --- | --- | --- |
 | `tools` | `govulncheck,gosec` | The tools to install, separated by commas or spaces: `go`, `govulncheck`, `gosec`, `go-licenses`. An unknown name fails the step. `go` installs first, so the rest find it. |
-| `go_version`, `govulncheck_version`, `gosec_version`, `go_licenses_version` | `1.27.3`, `1.9.0`, `2.30.0`, `2.0.1` | Each tool's version, used when `tools` names it. |
+| `go_version`, `govulncheck_version`, `gosec_version`, `go_licenses_version` | `1.27.4`, `1.10.0`, `2.30.0`, `2.0.1` | Each tool's version, used when `tools` names it. |
 | `install_path` | `$HOME/.go-security-orb/bin` | Absolute path of the directory to install govulncheck, gosec and go-licenses into, writable without root. Created if needed, and added to the `PATH` for later steps when it isn't already on it. The default isn't on any common executor's `PATH`, so it is put first, ahead of copies an image ships: cimg/go has a govulncheck 1.1.4 in `~/go/bin`, which comes before `~/bin` and panics on Go 1.27 code. |
 | `go_install_path` | `$HOME/sdk/go` | Absolute path of the Go installation (its `GOROOT`). It must be missing, hold no files, or be a Go installation `install_go` made before, which it replaces. Its `bin` directory is put first on the `PATH`. |
 | `verify_checksums` | `strict` | `strict`, `known_versions` or `false`, for every tool. See [Checksum Verification](#-checksum-verification). |
@@ -367,7 +367,7 @@ Installs the tools named in `tools`, each verified against the orb's checksum ta
 
 - `install_go` installs the whole release into `install_path` (default `$HOME/sdk/go`), which must be missing, hold no files, or be an earlier `install_go` installation, so a mistyped path such as `$HOME` is never replaced.
 - `install_govulncheck` and `install_go_licenses` build the tool with the Go release the orb pins (the job's `go` when it is that release, otherwise that release downloaded and verified first), with every setting that shapes the binary fixed, and install it only if the binary matches the table. Go builds are reproducible, which is what makes that check possible. With `caching`, later jobs install the verified binary from the cache.
-- gosec and govulncheck type-check your code, so the `go` on the `PATH` must be one they can read: gosec 2.30.0 and govulncheck 1.9.0 are built with Go 1.27.3, and read code for any Go up to 1.27. `gosec` and `vulncheck` fail when they can't, rather than pass having checked less.
+- gosec and govulncheck type-check your code, so the `go` on the `PATH` must be one they can read: gosec 2.30.0 and govulncheck 1.10.0 are built with Go 1.27.3, and read code for any Go up to 1.27. `gosec` and `vulncheck` fail when they can't, rather than pass having checked less.
 
 ### `go-security/vulncheck`
 
@@ -487,24 +487,24 @@ Each of the orb's commands has a GitHub Action of the same name. The actions run
 
 | Action | Orb command |
 | --- | --- |
-| `juburr/go-security-orb/actions/configure_modules@v0.3.1` | [`go-security/configure_modules`](#go-securityconfigure_modules) |
-| `juburr/go-security-orb/actions/install@v0.3.1` | [`go-security/install`](#go-securityinstall) |
-| `juburr/go-security-orb/actions/install_go@v0.3.1`, `install_govulncheck`, `install_gosec`, `install_go_licenses` | [`go-security/install_<tool>`](#go-securityinstall_tool) |
-| `juburr/go-security-orb/actions/vulncheck@v0.3.1` | [`go-security/vulncheck`](#go-securityvulncheck) |
-| `juburr/go-security-orb/actions/vulncheck_bin@v0.3.1` | [`go-security/vulncheck_bin`](#go-securityvulncheck_bin) |
-| `juburr/go-security-orb/actions/fetch_vuln_db@v0.3.1` | [`go-security/fetch_vuln_db`](#go-securityfetch_vuln_db) |
-| `juburr/go-security-orb/actions/gosec@v0.3.1` | [`go-security/gosec`](#go-securitygosec) |
-| `juburr/go-security-orb/actions/licenses@v0.3.1` | [`go-security/licenses`](#go-securitylicenses) |
-| `juburr/go-security-orb/actions/mod_verify@v0.3.1` | [`go-security/mod_verify`](#go-securitymod_verify) |
-| `juburr/go-security-orb/actions/fips_bin@v0.3.1` | [`go-security/fips_bin`](#go-securityfips_bin) |
-| `juburr/go-security-orb/actions/fips_test@v0.3.1` | [`go-security/fips_test`](#go-securityfips_test) |
+| `juburr/go-security-orb/actions/configure_modules@v0.3.2` | [`go-security/configure_modules`](#go-securityconfigure_modules) |
+| `juburr/go-security-orb/actions/install@v0.3.2` | [`go-security/install`](#go-securityinstall) |
+| `juburr/go-security-orb/actions/install_go@v0.3.2`, `install_govulncheck`, `install_gosec`, `install_go_licenses` | [`go-security/install_<tool>`](#go-securityinstall_tool) |
+| `juburr/go-security-orb/actions/vulncheck@v0.3.2` | [`go-security/vulncheck`](#go-securityvulncheck) |
+| `juburr/go-security-orb/actions/vulncheck_bin@v0.3.2` | [`go-security/vulncheck_bin`](#go-securityvulncheck_bin) |
+| `juburr/go-security-orb/actions/fetch_vuln_db@v0.3.2` | [`go-security/fetch_vuln_db`](#go-securityfetch_vuln_db) |
+| `juburr/go-security-orb/actions/gosec@v0.3.2` | [`go-security/gosec`](#go-securitygosec) |
+| `juburr/go-security-orb/actions/licenses@v0.3.2` | [`go-security/licenses`](#go-securitylicenses) |
+| `juburr/go-security-orb/actions/mod_verify@v0.3.2` | [`go-security/mod_verify`](#go-securitymod_verify) |
+| `juburr/go-security-orb/actions/fips_bin@v0.3.2` | [`go-security/fips_bin`](#go-securityfips_bin) |
+| `juburr/go-security-orb/actions/fips_test@v0.3.2` | [`go-security/fips_test`](#go-securityfips_test) |
 
-The per-tool install actions are `juburr/go-security-orb/actions/install_go@v0.3.1`, `juburr/go-security-orb/actions/install_govulncheck@v0.3.1`, `juburr/go-security-orb/actions/install_gosec@v0.3.1` and `juburr/go-security-orb/actions/install_go_licenses@v0.3.1`.
+The per-tool install actions are `juburr/go-security-orb/actions/install_go@v0.3.2`, `juburr/go-security-orb/actions/install_govulncheck@v0.3.2`, `juburr/go-security-orb/actions/install_gosec@v0.3.2` and `juburr/go-security-orb/actions/install_go_licenses@v0.3.2`.
 
 To upload SARIF to GitHub code scanning (the job needs `permissions: security-events: write`), point the upload at the report:
 
 ```yaml
-      - uses: juburr/go-security-orb/actions/gosec@v0.3.1
+      - uses: juburr/go-security-orb/actions/gosec@v0.3.2
         with:
           report_only: "true"
       - uses: github/codeql-action/upload-sarif@v4
@@ -515,7 +515,7 @@ To upload SARIF to GitHub code scanning (the job needs `permissions: security-ev
 
 How they differ from the orb's commands:
 
-- **Versions.** An action is referenced by the repository's release tag, such as `v0.3.1`, the same tag the orb is published from. There is no moving major tag yet. For the strongest pinning, use the tag's commit SHA: `juburr/go-security-orb/actions/vulncheck@<sha> # v0.3.0`.
+- **Versions.** An action is referenced by the repository's release tag, such as `v0.3.2`, the same tag the orb is published from. There is no moving major tag yet. For the strongest pinning, use the tag's commit SHA: `juburr/go-security-orb/actions/vulncheck@<sha> # v0.3.0`.
 - **Inputs are strings.** Write booleans and numbers quoted, such as `report_only: "true"`.
 - **Environment variables.** The orb expands `$NAME` in its parameters with the CircleCI CLI, which GitHub's runners don't have, so the actions take values as they are. Use GitHub's expressions instead, such as `go_version: ${{ vars.GO_RELEASE }}`. For `configure_modules`' credentials, set the variables `username` and `password` name from secrets, at the job or step level.
 - **Artifacts.** A command that stores artifacts uploads `output_dir` with [`actions/upload-artifact`](https://github.com/actions/upload-artifact), even when the step fails, as an artifact named `go-security-reports-<report_name>-` and a random suffix, since artifact names must be unique in a workflow run. JUnit files are in `output_dir/junit/`, for any JUnit report action.
@@ -578,9 +578,9 @@ Each tool's `src/install/<tool>/install_hash.sh -v <version>` makes its table en
 
 | Tool | Versions in the table | Installed from | Checked against before an entry is added |
 | --- | --- | --- | --- |
-| Go | 1.26.0 – 1.26.10, 1.27.0 – 1.27.3 | The release archive from `dl.google.com/go` | The SHA-256 [go.dev](https://go.dev/dl/) publishes for it |
+| Go | 1.26.0 – 1.26.11, 1.27.0 – 1.27.4 | The release archive from `dl.google.com/go` | The SHA-256 [go.dev](https://go.dev/dl/) publishes for it |
 | gosec | 2.25.0, 2.26.1, 2.27.0, 2.27.1, 2.28.0, 2.29.0, 2.30.0 | GitHub release archive | The release's `checksums.txt`, after verifying its signature with gosec's own cosign key, pinned in the script |
-| govulncheck | 1.8.0, 1.9.0 | Built from `golang.org/x/vuln` with Go 1.27.3 | The Go archive against go.dev's SHA-256, and every module against Go's checksum database (`sum.golang.org`); the table pins the binary that build makes |
+| govulncheck | 1.8.0, 1.9.0, 1.10.0 | Built from `golang.org/x/vuln` with Go 1.27.3 | The Go archive against go.dev's SHA-256, and every module against Go's checksum database (`sum.golang.org`); the table pins the binary that build makes |
 | go-licenses | 2.0.1 | Built from `github.com/google/go-licenses/v2` with Go 1.27.3 | The same as govulncheck |
 
 If you pin a version newer than this orb's table, `strict` fails until the orb is upgraded. Upgrade the orb (or open a PR adding the checksums) rather than opting out.
