@@ -51,9 +51,9 @@ parameters:
       verification and is not recommended.
   version:
     type: string
-    default: "1.27.3"
+    default: "1.27.4"
     description: >
-      Version of Go to install, such as 1.27.3, without the "go" prefix. A
+      Version of Go to install, such as 1.27.4, without the "go" prefix. A
       leading "v" is ignored, and environment variables are expanded.
 steps:
   - when:

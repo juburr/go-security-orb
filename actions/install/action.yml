@@ -50,7 +50,7 @@ inputs:
   go_version:
     description: >
       The Go version, when tools names go.
-    default: "1.27.3"
+    default: "1.27.4"
   gosec_version:
     description: >
       The gosec version, when tools names it.
@@ -58,7 +58,7 @@ inputs:
   govulncheck_version:
     description: >
       The govulncheck version, when tools names it.
-    default: "1.9.0"
+    default: "1.10.0"
   install_path:
     description: >
       Absolute path of the directory to install govulncheck, gosec and

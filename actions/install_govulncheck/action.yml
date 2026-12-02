@@ -53,9 +53,9 @@ inputs:
     default: strict
   version:
     description: >
-      Version of govulncheck to install, such as 1.9.0: a release of
+      Version of govulncheck to install, such as 1.10.0: a release of
       golang.org/x/vuln. A leading "v" is ignored.
-    default: "1.9.0"
+    default: "1.10.0"
 
 runs:
   using: composite

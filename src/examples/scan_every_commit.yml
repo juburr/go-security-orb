@@ -9,7 +9,7 @@ description: >
 usage:
   version: 2.1
   orbs:
-    go-security: juburr/go-security-orb@0.3.1
+    go-security: juburr/go-security-orb@0.3.2
   jobs:
     security:
       docker:
@@ -22,7 +22,7 @@ usage:
         - go-security/gosec:
             require_suppression_reasons: true
         - go-security/vulncheck:
-            go_version: go1.27.3
+            go_version: go1.27.4
             ignore: |
               GO-2024-2687 the HTTP/2 server is never exposed; only the client is used
         - go-security/licenses:

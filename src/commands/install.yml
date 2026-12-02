@@ -75,11 +75,11 @@ parameters:
       verification and is not recommended.
   go_version:
     type: string
-    default: "1.27.3"
+    default: "1.27.4"
     description: The Go version, when tools names go. Environment variables are expanded.
   govulncheck_version:
     type: string
-    default: "1.9.0"
+    default: "1.10.0"
     description: The govulncheck version, when tools names it. Environment variables are expanded.
   gosec_version:
     type: string
